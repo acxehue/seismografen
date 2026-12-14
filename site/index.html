@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seismografen – nytt i statsvitenskap og internasjonal politikk</title>
+<meta name="description" content="Nye artikler fra 30 sentrale tidsskrifter i statsvitenskap og internasjonal politikk, med det som får mest oppmerksomhet akkurat nå.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23101418'/%3E%3Cpath d='M2 16h6l3-9 4 18 4-14 3 5h8' fill='none' stroke='%23FF6A3D' stroke-width='2.5'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="topbar">
+  <span>Kilder: OpenAlex (artikler og siteringer)<span id="msrc"></span></span>
+  <span id="updated">Laster …</span>
+</div>
+<main class="wrap">
+  <header class="mast">
+    <div class="mast-l">
+      <div class="kicker">STATSVITENSKAP · INTERNASJONAL POLITIKK · 30 TIDSSKRIFTER</div>
+      <h1>Seismograf<span class="accent">en</span></h1>
+    </div>
+    <div class="mast-r">
+      <label class="search">Søk i titler og forfattere (siste 18 måneder)
+        <input id="q" type="search" placeholder="f.eks. autoritær motstandskraft" autocomplete="off">
+      </label>
+      <div class="chips" role="group" aria-label="Filtrer tidsskrifter">
+        <button type="button" data-g="alle" aria-pressed="true">Alle 30</button>
+        <button type="button" data-g="gen" aria-pressed="false">Generelle</button>
+        <button type="button" data-g="komp" aria-pressed="false">Komparativ og Europa</button>
+        <button type="button" data-g="ir" aria-pressed="false">IR og sikkerhet</button>
+      </div>
+    </div>
+  </header>
+
+  <section id="results" class="results" hidden>
+    <div class="sec-head"><h2>Søkeresultater</h2><span id="rcount" class="meta"></span></div>
+    <ol id="rlist" class="rlist"></ol>
+  </section>
+
+  <section class="trend">
+    <div class="sec-head">
+      <h2 class="big">Utslag denne uka</h2>
+      <span class="meta">Nye siteringer og omtaler, vektet for alder · <a href="#metode">slik regnes det</a></span>
+    </div>
+    <div id="trending" class="tgrid"></div>
+  </section>
+
+  <div class="cols">
+    <section class="main">
+      <div class="sec-head rule"><h2>Siste utgivelser</h2><span id="icount" class="meta"></span></div>
+      <div id="issues"></div>
+      <button type="button" id="more" class="more" hidden>Vis flere utgivelser →</button>
+    </section>
+    <aside class="side">
+      <section class="shelf">
+        <h2>Tidsskrift-hylla</h2>
+        <p>Prikken lyser når det har kommet noe nytt siden du sist var innom.</p>
+        <ul id="shelf"></ul>
+      </section>
+      <section id="metode" class="method">
+        <h2>Slik regnes utslaget</h2>
+        <p>Nye siteringer siste 30 dager (OpenAlex) og omtaler siste 7 dager, delt på hvor gammel artikkelen er. Bare artikler fra de siste 18 månedene er med. De første ukene anslås siteringstakten ut fra totalt antall siteringer, til historikken er bygd opp.</p>
+        <p class="mono">utslag = (3·Δsit₃₀ + omt₇) / (alder i uker + 2)^0,8</p>
+      </section>
+    </aside>
+  </div>
+  <footer class="foot">Seismografen oppdateres automatisk to ganger i døgnet. Data fra <a href="https://openalex.org">OpenAlex</a> (CC0).</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

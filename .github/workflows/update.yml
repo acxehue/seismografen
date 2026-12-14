@@ -1,0 +1,50 @@
+name: Oppdater Seismografen
+
+on:
+  schedule:
+    - cron: "0 5 * * *"   # 06:00 norsk vintertid
+    - cron: "0 17 * * *"  # 18:00 norsk vintertid
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["site/*.html", "site/*.css", "site/*.js", "scripts/**", "journals.json", ".github/workflows/**"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: seismografen
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Hent data
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+        run: python scripts/fetch.py
+      - name: Lagre historikk
+        run: |
+          git config user.name "seismografen-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state site/data
+          git commit -m "Data $(date -u +%Y-%m-%dT%H:%MZ)" || echo "Ingen endringer"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
