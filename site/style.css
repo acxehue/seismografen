@@ -90,3 +90,4 @@ h2.big{font-size:40px;letter-spacing:-.02em}
 .srow:hover,.srow.cur{background:#232A31}
 .srow.cur .ab{color:var(--glow)}
 .shelf .if{font:12px var(--mono);color:#C9CEC6;flex:none;min-width:32px;text-align:right}
+[hidden]{display:none!important}
