@@ -65,3 +65,11 @@ h2.big{font-size:40px;letter-spacing:-.02em}
 .mono{font:12px var(--mono)!important;color:var(--mute)}
 .foot{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font:12px var(--mono);color:var(--mute)}
 @media (max-width:560px){.issue{grid-template-columns:1fr;gap:8px}.issue .id{flex-direction:row;align-items:baseline;gap:12px}.mast-r{align-items:stretch}.chips{justify-content:flex-start}}
+.th{display:inline}
+.absbtn{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:6px;width:28px;height:28px;padding:0;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;border-radius:50%}
+.absbtn svg{width:12px;height:12px;transition:transform .15s}
+.absbtn:hover{border-color:var(--ink)}
+.absbtn[aria-expanded=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.absbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.abstext{margin:8px 0 4px;padding:10px 12px;border-left:3px solid var(--sig);background:var(--paper2);font-size:14px;line-height:1.55;color:var(--ink);max-width:72ch}
+.tcard .abstext{margin:0;font-size:13px}

@@ -7,6 +7,25 @@
   const lastVisit = localStorage.getItem(LAST) || '';
   let data = null, group = 'alle', shown = 12, search = null;
 
+  const absBtn = (id) => id ? `<button type="button" class="absbtn" aria-expanded="false" aria-label="Vis sammendrag" data-id="${esc(id)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>` : '';
+  const absBox = (id) => id ? `<div class="abstext" id="abs-${esc(id)}" hidden></div>` : '';
+  const absCache = {};
+  async function toggleAbstract(btn) {
+    const id = btn.dataset.id, box = document.getElementById('abs-' + id);
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open)); btn.setAttribute('aria-label', open ? 'Vis sammendrag' : 'Skjul sammendrag');
+    box.hidden = open;
+    if (open || absCache[id]) { if (!open) box.textContent = absCache[id]; return; }
+    box.textContent = 'Henter sammendrag …';
+    try {
+      const r = await fetch(`https://api.openalex.org/works/${id}?select=abstract_inverted_index`).then((x) => x.json());
+      const inv = r.abstract_inverted_index, words = [];
+      if (inv) for (const [w, pos] of Object.entries(inv)) for (const p of pos) words[p] = w;
+      absCache[id] = words.length ? words.filter(Boolean).join(' ') : 'Forlaget har ikke gjort sammendraget tilgjengelig i OpenAlex. Følg lenken i tittelen for å lese det hos tidsskriftet.';
+    } catch (e) { absCache[id] = 'Klarte ikke å hente sammendraget akkurat nå.'; }
+    box.textContent = absCache[id];
+  }
+
   function spark(vals) {
     const v = vals && vals.length > 1 ? vals : [0, 0];
     const max = Math.max(1, ...v), step = 240 / (v.length - 1);
@@ -22,7 +41,7 @@
       <article class="tcard">
         <div class="top"><span class="rank">${String(i + 1).padStart(2, '0')}</span><span class="badge" title="${esc(jname(t.abbr))}">${esc(t.abbr)}</span></div>
         <svg viewBox="0 0 240 56" role="img" aria-label="Utslagskurve siste tre uker"><line x1="0" y1="28" x2="240" y2="28" stroke="#B9BEB6" stroke-dasharray="2 3"/><path d="${spark(t.spark)}" fill="none" stroke="#C43A12" stroke-width="2" stroke-linejoin="round"/></svg>
-        <h3><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.title)}</a></h3>
+        <h3 class="th"><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.title)}</a>${absBtn(t.id)}</h3>${absBox(t.id)}
         <div class="auth">${esc(t.authors)}</div>
         <div class="stats"><span>+${t.d_cites30} siteringer</span>${data.mentions_source ? `<span>${t.mentions7} omtaler</span>` : ''}<span class="dim">${t.age_weeks} uker</span></div>
       </article>`).join('') : '<p class="meta" style="padding:16px 0">Ingen utslag i denne gruppen ennå.</p>';
@@ -30,7 +49,7 @@
 
   function articleRow(a) {
     const sig = a.d_cites30 > 0 ? `▲ ${a.d_cites30}` : 'ny';
-    return `<li><span class="t"><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a><span class="auth">${esc(a.authors)}</span></span><span class="sig ${a.d_cites30 > 0 ? '' : 'dim'}">${sig}</span></li>`;
+    return `<li><span class="t"><span class="th"><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>${absBtn(a.id)}</span><span class="auth">${esc(a.authors)}</span>${absBox(a.id)}</span><span class="sig ${a.d_cites30 > 0 ? '' : 'dim'}">${sig}</span></li>`;
   }
 
   function renderIssues() {
@@ -64,7 +83,7 @@
     const hits = search.filter((r) => keep(jgroup(r[0])) && terms.every((t) => (r[1] + ' ' + r[2]).toLowerCase().includes(t))).slice(0, 50);
     $('#results').hidden = false;
     $('#rcount').textContent = `${hits.length === 50 ? '50+' : hits.length} treff`;
-    $('#rlist').innerHTML = hits.map((r) => `<li><span class="t"><a href="${esc(r[3])}" target="_blank" rel="noopener">${esc(r[1])}</a><span class="auth">${esc(r[2])}</span></span><span class="sig dim">${esc(r[0])} · ${fmtDate(r[4])}</span></li>`).join('');
+    $('#rlist').innerHTML = hits.map((r) => `<li><span class="t"><span class="th"><a href="${esc(r[3])}" target="_blank" rel="noopener">${esc(r[1])}</a>${absBtn(r[5])}</span><span class="auth">${esc(r[2])}</span>${absBox(r[5])}</span><span class="sig dim">${esc(r[0])} · ${fmtDate(r[4])}</span></li>`).join('');
   }
 
   function renderAll() { renderTrending(); renderIssues(); renderShelf(); if ($('#q').value) runSearch($('#q').value); }
@@ -79,6 +98,7 @@
     const b = e.target.closest('.showall'); if (!b) return;
     document.getElementById(b.dataset.rest).hidden = false; b.remove();
   });
+  document.addEventListener('click', (e) => { const b = e.target.closest('.absbtn'); if (b) toggleAbstract(b); });
   let timer; $('#q').addEventListener('input', (e) => { clearTimeout(timer); timer = setTimeout(() => runSearch(e.target.value), 200); });
 
   fetch('data/latest.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {

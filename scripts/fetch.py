@@ -241,7 +241,7 @@ def main():
         ws.sort(key=lambda w: (w["date"] or ""), reverse=True)
         issues.append({"abbr": abbr, "kind": (f"Vol. {vol} ({iss})" if iss else "Online first"),
                        "date": max(w["date"] or "" for w in ws), "group": ws[0]["group"],
-                       "articles": [{k: w[k] for k in ("title", "authors", "url", "d_cites30", "mentions7", "date")} for w in ws]})
+                       "articles": [{k: w[k] for k in ("id", "title", "authors", "url", "d_cites30", "mentions7", "date")} for w in ws]})
     issues.sort(key=lambda i: i["date"], reverse=True)
 
     latest_by_j = {}
@@ -254,12 +254,12 @@ def main():
         "mentions_source": "Bluesky" if bsky.ok else None,
         "journals": [dict(j, latest=latest_by_j.get(j["abbr"]), openalex=sources.get(j["abbr"], {}).get("id"))
                      for j in journals],
-        "trending": [{k: w[k] for k in ("abbr", "group", "title", "authors", "url", "date", "d_cites30",
+        "trending": [{k: w[k] for k in ("id", "abbr", "group", "title", "authors", "url", "date", "d_cites30",
                                         "mentions7", "age_weeks", "score", "spark")} for w in trending],
         "issues": issues,
     }
     save(os.path.join(DATA, "latest.json"), out)
-    save(os.path.join(DATA, "search.json"), [[w["abbr"], w["title"], w["authors"], w["url"], w["date"]] for w in
+    save(os.path.join(DATA, "search.json"), [[w["abbr"], w["title"], w["authors"], w["url"], w["date"], w["id"]] for w in
                                              sorted(works, key=lambda w: w["date"] or "", reverse=True)])
 
     # Rydd historikk
