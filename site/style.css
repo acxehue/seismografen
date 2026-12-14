@@ -73,3 +73,20 @@ h2.big{font-size:40px;letter-spacing:-.02em}
 .absbtn[aria-expanded=true] svg{transform:rotate(180deg)}
 .abstext{margin:8px 0 4px;padding:10px 12px;border-left:3px solid var(--sig);background:var(--paper2);font-size:14px;line-height:1.55;color:var(--ink);max-width:72ch}
 .tcard .abstext{margin:0;font-size:13px}
+.jlink{border:0;cursor:pointer;font:inherit}
+.jlink.badge{font:600 12px var(--mono);background:var(--ink);color:var(--paper);padding:3px 6px}
+.jlink.badge:hover{background:var(--sig)}
+.jlink.ab{padding:0;background:none;text-align:left;font:800 30px/1 var(--disp);color:var(--ink)}
+.jlink.ab:hover,.jlink.inl:hover{color:var(--sig);text-decoration:underline}
+.jlink.inl{padding:0;background:none;font:12px var(--mono);color:inherit;text-decoration:underline dotted}
+.sortbar{display:flex;align-items:center;gap:6px}
+.sortbar button{min-height:36px;padding:0 12px;border:2px solid var(--ink);background:transparent;font:500 13px var(--body);cursor:pointer}
+.sortbar button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.jhead{padding:16px 0 8px;border-bottom:1px solid var(--line)}
+.jhead h3{margin:8px 0 4px;font:800 28px var(--disp)}
+.back{background:none;border:0;padding:8px 0;font:600 13px var(--mono);cursor:pointer;color:var(--ink);text-decoration:underline}
+.shelf li{padding:0}
+.srow{display:flex;align-items:center;gap:10px;width:100%;padding:8px 4px;background:none;border:0;color:inherit;font:13px var(--body);text-align:left;cursor:pointer;min-height:36px}
+.srow:hover,.srow.cur{background:#232A31}
+.srow.cur .ab{color:var(--glow)}
+.shelf .if{font:12px var(--mono);color:#C9CEC6;flex:none;min-width:32px;text-align:right}

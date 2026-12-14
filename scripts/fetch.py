@@ -79,6 +79,16 @@ def resolve_sources(journals):
     return cache
 
 
+def fetch_impact(sources):
+    ids = [v["id"] for v in sources.values()]
+    out = {}
+    for i in range(0, len(ids), 50):
+        r = oa("sources", filter="openalex_id:" + "|".join(ids[i:i + 50]), select="id,summary_stats", per_page=50)
+        for s in r["results"]:
+            out[s["id"].rsplit("/", 1)[-1]] = (s.get("summary_stats") or {}).get("2yr_mean_citedness")
+    return out
+
+
 # ---------- 2. Hent artikler ----------
 SELECT = "id,doi,title,publication_date,created_date,authorships,cited_by_count,biblio,type,primary_location"
 
@@ -164,6 +174,10 @@ def main():
     journals = json.load(open(os.path.join(ROOT, "journals.json"), encoding="utf-8"))
     print("Tidsskrifter:")
     sources = resolve_sources(journals)
+    try:
+        impact = fetch_impact(sources)
+    except Exception as e:
+        print("Klarte ikke å hente siteringstall:", e, file=sys.stderr); impact = {}
     cites_hist = load("citations.json", {})
     ment_hist = load("mentions.json", {})
     seen_first = load("first_seen.json", {})
@@ -244,6 +258,25 @@ def main():
                        "articles": [{k: w[k] for k in ("id", "title", "authors", "url", "d_cites30", "mentions7", "date")} for w in ws]})
     issues.sort(key=lambda i: i["date"], reverse=True)
 
+    # Siste nummer per tidsskrift (for klikk i hylla)
+    journal_latest = {}
+    for j in journals:
+        ws = [w for w in works if w["abbr"] == j["abbr"] and w["date"]]
+        if not ws:
+            continue
+        numbered = [w for w in ws if w["issue"]]
+        if numbered:
+            top = max(numbered, key=lambda w: (w["date"], w["volume"] or "", w["issue"] or ""))
+            iss = [w for w in numbered if (w["volume"], w["issue"]) == (top["volume"], top["issue"])]
+            kind = f"Vol. {top['volume']} ({top['issue']})"
+        else:
+            iss, kind = [], ""
+        online = sorted([w for w in ws if not w["issue"]], key=lambda w: w["date"], reverse=True)[:10]
+        pick = lambda ws: [{k: w[k] for k in ("id", "title", "authors", "url", "d_cites30", "mentions7", "date")}
+                           for w in sorted(ws, key=lambda w: w["date"], reverse=True)]
+        journal_latest[j["abbr"]] = {"issue_kind": kind, "issue_date": max((w["date"] for w in iss), default=None),
+                                     "issue": pick(iss), "online": pick(online)}
+
     latest_by_j = {}
     for w in works:
         if (w["date"] or "") > latest_by_j.get(w["abbr"], ""):
@@ -252,8 +285,11 @@ def main():
     out = {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
         "mentions_source": "Bluesky" if bsky.ok else None,
-        "journals": [dict(j, latest=latest_by_j.get(j["abbr"]), openalex=sources.get(j["abbr"], {}).get("id"))
-                     for j in journals],
+        "journals": sorted([dict(j, latest=latest_by_j.get(j["abbr"]), openalex=sources.get(j["abbr"], {}).get("id"),
+                                 homepage=sources.get(j["abbr"], {}).get("homepage"),
+                                 impact=impact.get(sources.get(j["abbr"], {}).get("id")))
+                            for j in journals], key=lambda j: -(j["impact"] or 0)),
+        "journal_latest": journal_latest,
         "trending": [{k: w[k] for k in ("id", "abbr", "group", "title", "authors", "url", "date", "d_cites30",
                                         "mentions7", "age_weeks", "score", "spark")} for w in trending],
         "issues": issues,
