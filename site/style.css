@@ -91,3 +91,23 @@ h2.big{font-size:40px;letter-spacing:-.02em}
 .srow.cur .ab{color:var(--glow)}
 .shelf .if{font:12px var(--mono);color:#C9CEC6;flex:none;min-width:32px;text-align:right}
 [hidden]{display:none!important}
+.zbtn{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-left:4px;width:28px;height:28px;padding:0;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;border-radius:50%}
+.zbtn svg{width:11px;height:11px}
+.zbtn:hover{border-color:var(--sig);color:var(--sig)}
+.zbtn.done{background:var(--sig);border-color:var(--sig);color:#fff}
+.zdlg{border:3px solid var(--ink);padding:0;max-width:520px;width:calc(100% - 32px);background:var(--paper);color:var(--ink)}
+.zdlg::backdrop{background:rgba(16,20,24,.55)}
+.zform{padding:24px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.5}
+.zform h2{font-size:24px}
+.zform p{margin:0}
+.zform label{display:flex;flex-direction:column;gap:4px;font:12px var(--mono);color:var(--mute)}
+.zform input{height:44px;border:2px solid var(--ink);background:var(--paper2);padding:0 10px;font:14px var(--body);color:var(--ink)}
+.zlist{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto;border-top:1px solid var(--line)}
+.zcol{display:block;width:100%;text-align:left;padding:10px 8px;min-height:44px;background:none;border:0;border-bottom:1px solid var(--line);font:14px var(--body);color:var(--ink);cursor:pointer}
+.zcol:hover,.zcol:focus-visible{background:var(--paper2)}
+.zcol.last{font-weight:600}
+.zrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.zrow button{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:transparent;font:500 14px var(--body);cursor:pointer;color:var(--ink)}
+.zrow .zprim{background:var(--ink);color:var(--paper)}
+.zlink{border:0!important;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.zerr{color:var(--sig);font-weight:500}

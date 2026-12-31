@@ -8,6 +8,7 @@
   let data = null, group = 'alle', shown = 12, search = null, sortBy = 'impact', journal = null;
 
   const absBtn = (id) => id ? `<button type="button" class="absbtn" aria-expanded="false" aria-label="Vis sammendrag" data-id="${esc(id)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>` : '';
+  const zBtn = (id) => id ? `<button type="button" class="zbtn" data-zid="${esc(id)}" aria-label="Send til Zotero" title="Send til Zotero"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5h7l-7 7h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>` : '';
   const absBox = (id) => id ? `<div class="abstext" id="abs-${esc(id)}" hidden></div>` : '';
   const absCache = {};
   async function toggleAbstract(btn) {
@@ -44,7 +45,7 @@
       <article class="tcard">
         <div class="top"><span class="rank">${String(i + 1).padStart(2, '0')}</span>${jlink(t.abbr, 'badge')}</div>
         <svg viewBox="0 0 240 56" role="img" aria-label="Utslagskurve siste tre uker"><line x1="0" y1="28" x2="240" y2="28" stroke="#B9BEB6" stroke-dasharray="2 3"/><path d="${spark(t.spark)}" fill="none" stroke="#C43A12" stroke-width="2" stroke-linejoin="round"/></svg>
-        <h3 class="th"><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.title)}</a>${absBtn(t.id)}</h3>${absBox(t.id)}
+        <h3 class="th"><a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.title)}</a>${absBtn(t.id)}${zBtn(t.id)}</h3>${absBox(t.id)}
         <div class="auth">${esc(t.authors)}</div>
         <div class="stats"><span>+${t.d_cites30} siteringer</span>${data.mentions_source ? `<span>${t.mentions7} omtaler</span>` : ''}<span class="dim">${t.age_weeks} uker</span></div>
       </article>`).join('') : '<p class="meta" style="padding:16px 0">Ingen utslag i denne gruppen ennå.</p>';
@@ -52,7 +53,7 @@
 
   function articleRow(a) {
     const sig = a.d_cites30 > 0 ? `▲ ${a.d_cites30}` : 'ny';
-    return `<li><span class="t"><span class="th"><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>${absBtn(a.id)}</span><span class="auth">${esc(a.authors)}</span>${absBox(a.id)}</span><span class="sig ${a.d_cites30 > 0 ? '' : 'dim'}">${sig}</span></li>`;
+    return `<li><span class="t"><span class="th"><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>${absBtn(a.id)}${zBtn(a.id)}</span><span class="auth">${esc(a.authors)}</span>${absBox(a.id)}</span><span class="sig ${a.d_cites30 > 0 ? '' : 'dim'}">${sig}</span></li>`;
   }
 
   function issueBlock(i, n, idp) {
@@ -110,7 +111,7 @@
     const hits = search.filter((r) => keep(jgroup(r[0])) && terms.every((t) => (r[1] + ' ' + r[2]).toLowerCase().includes(t))).slice(0, 50);
     $('#results').hidden = false;
     $('#rcount').textContent = `${hits.length === 50 ? '50+' : hits.length} treff`;
-    $('#rlist').innerHTML = hits.map((r) => `<li><span class="t"><span class="th"><a href="${esc(r[3])}" target="_blank" rel="noopener">${esc(r[1])}</a>${absBtn(r[5])}</span><span class="auth">${esc(r[2])}</span>${absBox(r[5])}</span><span class="sig dim">${jlink(r[0], 'inl')} · ${fmtDate(r[4])}</span></li>`).join('');
+    $('#rlist').innerHTML = hits.map((r) => `<li><span class="t"><span class="th"><a href="${esc(r[3])}" target="_blank" rel="noopener">${esc(r[1])}</a>${absBtn(r[5])}${zBtn(r[5])}</span><span class="auth">${esc(r[2])}</span>${absBox(r[5])}</span><span class="sig dim">${jlink(r[0], 'inl')} · ${fmtDate(r[4])}</span></li>`).join('');
   }
 
   function renderAll() { renderTrending(); renderIssues(); renderShelf(); if ($('#q').value) runSearch($('#q').value); }
